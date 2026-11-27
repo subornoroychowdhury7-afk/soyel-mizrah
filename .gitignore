@@ -1,0 +1,41 @@
+# ── Node.js ──────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+
+# ── Environment & secrets ─────────────────────────────────────
+.env
+.env.local
+.env.*.local
+server/.env
+
+# ── Build outputs ─────────────────────────────────────────────
+client/dist/
+client/dist-ssr/
+
+# ── MongoDB embedded binary cache (auto-downloaded on first run)
+server/.mongodb-data/
+.mongodb-data/
+.cache/mongodb-memory-server/
+
+# ── Uploaded audio files (user-supplied at runtime) ───────────
+server/uploads/
+
+# ── OS / editor junk ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# ── Logs ──────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Misc ──────────────────────────────────────────────────────
+*.pem
+.yarn-integrity

@@ -1,0 +1,17 @@
+{
+  "name": "soyel-mizrah-anniversary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Anniversary & Birthday website for Sk Soyel Aftab & Mizrah (MERN Stack)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n API,WEB -c magenta,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
