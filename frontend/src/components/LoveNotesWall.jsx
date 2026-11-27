@@ -59,7 +59,7 @@ export default function LoveNotesWall({ notes, setNotes, pickupLines }) {
           </div>
           <h2 className="section-title">Love Notes &amp; Playful Promises</h2>
           <p className="section-subtitle">
-            Write a note, attach a cheeky pickup line, and pin your favorites to our MongoDB
+            Write a note, attach a cheeky pickup line, and pin your favorites to our private
             wall.
           </p>
         </div>

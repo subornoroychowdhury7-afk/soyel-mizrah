@@ -10,19 +10,16 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
-server/.env
+backend/.env
+frontend/.env
 
 # ── Build outputs ─────────────────────────────────────────────
-client/dist/
-client/dist-ssr/
+frontend/dist/
+frontend/dist-ssr/
 
-# ── MongoDB embedded binary cache (auto-downloaded on first run)
-server/.mongodb-data/
-.mongodb-data/
-.cache/mongodb-memory-server/
-
-# ── Uploaded audio files (user-supplied at runtime) ───────────
-server/uploads/
+# ── Runtime data & uploaded audio files ───────────────────────
+backend/data/
+backend/uploads/
 
 # ── OS / editor junk ──────────────────────────────────────────
 .DS_Store
@@ -35,7 +32,3 @@ Thumbs.db
 # ── Logs ──────────────────────────────────────────────────────
 logs/
 *.log
-
-# ── Misc ──────────────────────────────────────────────────────
-*.pem
-.yarn-integrity

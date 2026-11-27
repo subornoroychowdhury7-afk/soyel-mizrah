@@ -1,16 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { connectDatabase, disconnectDatabase } from '../config/db.js';
-import { ensureSeeded } from '../seed/seedData.js';
+import { initStore } from '../store/dataStore.js';
 import { createApp } from '../index.js';
 
 let server;
 let baseUrl;
 
 test.before(async () => {
-  await connectDatabase();
-  await ensureSeeded();
+  initStore({ reset: true });
   const app = createApp();
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -22,19 +20,18 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await disconnectDatabase();
 });
 
-test('GET /api/health returns couple profile and active MongoDB connection', async () => {
+test('GET /api/health returns couple profile and storage status without MongoDB', async () => {
   const res = await fetch(`${baseUrl}/api/health`);
   assert.equal(res.status, 200);
   const data = await res.json();
   assert.equal(data.ok, true);
+  assert.equal(data.storage, 'in-memory-json');
   assert.equal(data.couple.boyfriendName, 'Sk Soyel Aftab');
   assert.equal(data.couple.girlfriendName, 'Mizrah');
   assert.equal(data.couple.anniversaryDate, '2024-10-28');
   assert.equal(data.couple.girlfriendDob, '2008-08-31');
-  assert.equal(data.db.readyState, 1);
 });
 
 test('GET /api/memories returns seeded stairs and Duke toy bike memories', async () => {
@@ -46,7 +43,7 @@ test('GET /api/memories returns seeded stairs and Duke toy bike memories', async
   assert.ok(memories.some((m) => m.title.includes('KTM Duke')));
 });
 
-test('POST /api/memories & PATCH /api/memories/:id/like persist to MongoDB', async () => {
+test('POST /api/memories & PATCH /api/memories/:id/like update store cleanly', async () => {
   const createRes = await fetch(`${baseUrl}/api/memories`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -69,7 +66,7 @@ test('POST /api/memories & PATCH /api/memories/:id/like persist to MongoDB', asy
   assert.equal(delRes.status, 200);
 });
 
-test('Quiz, puzzle, and love notes endpoints persist state cleanly', async () => {
+test('Quiz, puzzle, audio config, and love notes endpoints work cleanly', async () => {
   const quizRes = await fetch(`${baseUrl}/api/games/quiz`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -77,7 +74,7 @@ test('Quiz, puzzle, and love notes endpoints persist state cleanly', async () =>
       playerName: 'Mizrah',
       score: 7,
       totalQuestions: 8,
-      verdict: 'Certified Souly-Mizrah Icon',
+      verdict: 'Certified Soyel-Mizrah Icon',
     }),
   });
   assert.equal(quizRes.status, 201);
@@ -92,6 +89,11 @@ test('Quiz, puzzle, and love notes endpoints persist state cleanly', async () =>
   assert.equal(puzzleRes.status, 200);
   const puzzleData = await puzzleRes.json();
   assert.ok(puzzleData.progress.solvedPuzzles.includes('sliding-photo'));
+
+  const audioRes = await fetch(`${baseUrl}/api/audio/config`);
+  assert.equal(audioRes.status, 200);
+  const audioData = await audioRes.json();
+  assert.ok(audioData.config.youtubeUrl.includes('72kpFGVJyH8'));
 
   const noteRes = await fetch(`${baseUrl}/api/notes`, {
     method: 'POST',

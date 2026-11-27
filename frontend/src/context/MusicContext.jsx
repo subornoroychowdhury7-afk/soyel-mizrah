@@ -90,7 +90,9 @@ export function MusicProvider({ children }) {
     return () => clearInterval(id);
   }, []);
 
-  const mp3Src = audioConfig.customAudioUrl || (bundledMp3Available ? '/audio/be-intehaan.mp3' : '');
+  const rawMp3 = audioConfig.customAudioUrl || (bundledMp3Available ? '/audio/be-intehaan.mp3' : '');
+  const apiOrigin = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+  const mp3Src = rawMp3.startsWith('/uploads/') && apiOrigin ? `${apiOrigin}${rawMp3}` : rawMp3;
   const youtubeId = extractYouTubeId(audioConfig.youtubeUrl || DEFAULT_YT_URL) || '72kpFGVJyH8';
 
   // Initialize official YouTube IFrame API player for Be Intehaan

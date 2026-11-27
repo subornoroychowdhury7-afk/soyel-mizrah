@@ -37,7 +37,7 @@ export default function MusicPlayerBar() {
     if (!file) return;
     try {
       await uploadMp3(file);
-      setStatusMsg('Uploaded & saved to MongoDB! Playing your Be Intehaan MP3.');
+      setStatusMsg('Uploaded & saved! Playing your Be Intehaan MP3.');
     } catch (err) {
       setStatusMsg(err.message);
     }

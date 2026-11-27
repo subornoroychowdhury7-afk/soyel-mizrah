@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: soyel-mizrah-api
+    name: soyel-mizrah-backend
     runtime: node
     region: singapore
-    rootDir: server
+    rootDir: backend
     buildCommand: npm install
     startCommand: node index.js
     autoDeploy: true
@@ -12,7 +12,5 @@ services:
         value: production
       - key: PORT
         value: 10000
-      - key: MONGODB_URI
-        sync: false          # Set this in Render Dashboard → Environment
       - key: CORS_ORIGIN
-        value: https://soyel-mizrah.vercel.app   # Update after Vercel deploy
+        value: https://soyel-mizrah.vercel.app

@@ -90,7 +90,7 @@ export default function MemoriesTimeline({ memories, setMemories }) {
           <h2 className="section-title">Memories Written in Laughter &amp; Love</h2>
           <p className="section-subtitle">
             Every chaotic school day, every harmless prank, and every reason you still scold me
-            today—saved forever in our MongoDB memory book.
+            today—saved forever in our memory book.
           </p>
         </div>
 
@@ -273,7 +273,7 @@ export default function MemoriesTimeline({ memories, setMemories }) {
                 onChange={(e) => setForm({ ...form, teaseLine: e.target.value })}
               />
               <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Saving to MongoDB...' : 'Save Memory Forever'}
+                {saving ? 'Saving Memory...' : 'Save Memory Forever'}
               </button>
             </form>
           </div>

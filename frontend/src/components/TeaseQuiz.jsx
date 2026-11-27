@@ -140,7 +140,7 @@ export default function TeaseQuiz({ progress, setProgress }) {
           </h4>
           <p style={{ color: 'var(--blush-muted)', marginBottom: '1.2rem' }}>
             {saving
-              ? 'Saving your score to MongoDB...'
+              ? 'Saving your score...'
               : 'Every right or wrong answer still ends the same way: Soyel teasing Mizrah endlessly.'}
           </p>
 

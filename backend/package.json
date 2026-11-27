@@ -1,20 +1,17 @@
 {
-  "name": "soyel-mizrah-server",
+  "name": "soyel-mizrah-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node --watch index.js",
     "start": "node index.js",
-    "seed": "node seed/runSeed.js",
     "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "mongodb-memory-server": "^10.1.4",
-    "mongoose": "^8.10.1",
     "multer": "^1.4.5-lts.1"
   }
 }
