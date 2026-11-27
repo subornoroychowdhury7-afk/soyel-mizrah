@@ -13,27 +13,56 @@ import audioRouter from './routes/audio.js';
 export function createApp() {
   const app = express();
 
-  app.use(cors());
+  // ── CORS ─────────────────────────────────────────────────────────────────────
+  // In production set CORS_ORIGIN in Render env vars (comma-separated URLs).
+  // e.g. CORS_ORIGIN=https://soyel-mizrah.vercel.app
+  const rawOrigins = process.env.CORS_ORIGIN || '';
+  const allowedOrigins = rawOrigins
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const corsOptions = {
+    origin: (origin, callback) => {
+      // Allow requests with no origin (mobile apps, curl, Render health checks)
+      if (!origin) return callback(null, true);
+      // Always allow localhost for local development
+      if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
+      // Allow any *.vercel.app subdomain (preview deployments)
+      if (/\.vercel\.app$/.test(origin)) return callback(null, true);
+      // Allow explicit allowlist from env
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error(`CORS: origin "${origin}" not allowed`));
+    },
+    credentials: true,
+  };
+
+  app.use(cors(corsOptions));
   app.use(express.json({ limit: '2mb' }));
 
+  // ── Static uploads ────────────────────────────────────────────────────────────
   const uploadsDir = path.resolve(process.cwd(), 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
   app.use('/uploads', express.static(uploadsDir));
 
+  // ── Health check ──────────────────────────────────────────────────────────────
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
       service: 'soyel-mizrah-api',
+      env: process.env.NODE_ENV || 'development',
       db: getDbStatus(),
       couple: COUPLE_PROFILE,
     });
   });
 
+  // ── API routes ────────────────────────────────────────────────────────────────
   app.use('/api/memories', memoriesRouter);
   app.use('/api/notes', notesRouter);
   app.use('/api/games', gamesRouter);
   app.use('/api/audio', audioRouter);
 
+  // ── Serve React SPA in production (only when dist/ exists locally) ────────────
   const clientDist = path.resolve(process.cwd(), '../client/dist');
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
@@ -42,19 +71,20 @@ export function createApp() {
     });
   }
 
+  // ── Global error handler ──────────────────────────────────────────────────────
   app.use((err, _req, res, _next) => {
-    console.error('[API Error]', err);
-    res.status(err.status || 500).json({
-      error: err.message || 'Internal server error',
-    });
+    console.error('[API Error]', err.message);
+    res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
   });
 
   return app;
 }
 
+// ── Bootstrap when run directly ───────────────────────────────────────────────
 const isDirectRun =
   process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  path.resolve(process.argv[1]) ===
+    path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 
 if (isDirectRun) {
   const PORT = Number(process.env.PORT || 5000);
@@ -62,8 +92,10 @@ if (isDirectRun) {
     .then(async () => {
       await ensureSeeded();
       const app = createApp();
-      app.listen(PORT, () => {
-        console.log(`[Server] Soyel ♥ Mizrah MERN API running on http://localhost:${PORT}`);
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(
+          `[Server] Soyel ♥ Mizrah MERN API → http://0.0.0.0:${PORT}  [${process.env.NODE_ENV || 'development'}]`
+        );
       });
     })
     .catch((err) => {

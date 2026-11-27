@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+// In production (Vercel), VITE_API_URL is set to the Render backend URL.
+// In local dev, Vite proxies /api → http://localhost:5000 so this falls back to ''.
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api';
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
